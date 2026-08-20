@@ -1,0 +1,34 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>YogyaChayan icon — merit-based selection</title>
+  <defs>
+    <linearGradient id="ycShield" x1="8%" y1="95%" x2="95%" y2="5%">
+      <stop offset="0%"   stop-color="#14446E"/>
+      <stop offset="55%"  stop-color="#1E5F94"/>
+      <stop offset="100%" stop-color="#3E8FCC"/>
+    </linearGradient>
+    <linearGradient id="ycMark" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#1B5288"/>
+      <stop offset="60%"  stop-color="#2A78B4"/>
+      <stop offset="100%" stop-color="#4A9BD8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shield: open at the top-right so the arrow can break out of it -->
+  <path d="M 82 47 L 82 55
+           C 82 72.5 68 82.5 50 90
+           C 32 82.5 18 72.5 18 55
+           L 18 25
+           L 60 25"
+        fill="none" stroke="url(#ycShield)" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Checkmark rising into an arrow — the merit judgement, trending up -->
+  <path d="M 31 52 L 45 66 L 79 27"
+        fill="none" stroke="url(#ycMark)" stroke-width="10"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Arrowhead -->
+  <path d="M 88 17 L 83.8 35.4 L 70.1 22.3 Z"
+        fill="#4A9BD8" stroke="#4A9BD8" stroke-width="2.5"
+        stroke-linejoin="round"/>
+</svg>

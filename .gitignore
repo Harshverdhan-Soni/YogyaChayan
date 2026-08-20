@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+# Employer working-folder artefacts — never commit these
+yogyachayan_config.json
+active_req.json
+source_queue.json
+company_profile.md
+reqs/*.md

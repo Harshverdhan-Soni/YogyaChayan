@@ -1,0 +1,210 @@
+════════════════════════════════════════════════════════════════════
+  YogyaChayan — Quick Start
+  Merit-Based Selection · source, score, shortlist, reach out
+════════════════════════════════════════════════════════════════════
+
+WHAT'S IN THIS FOLDER
+─────────────────────
+
+  yogyachayan_config.json     Your secure connection to the cloud
+  folder-instructions.md      The rules Cowork follows on every run
+  candidates_tracker.xlsx     Your candidate pipeline (21 columns)
+  yogyachayan_schema.sql      Supabase schema (already run — kept for reference)
+  QUICK_START.txt             This file
+  scripts/                    Seven Python scripts + .bat twins
+  reqs/                       Generated: one .md per open role
+  candidates/                 Optional: one subfolder per candidate
+
+  Generated on your first run:
+  company_profile.md          Company info + full JD for every open role
+  active_req.json             Which role this run is sourcing for
+  source_queue.json           The search plan for this run
+
+
+ONE-TIME SETUP  (about 2 minutes)
+─────────────────────────────────
+
+  1. Install the two Python packages:
+
+         pip install supabase openpyxl
+
+     Python 3.8 or newer. Nothing else to install.
+
+  2. Open the Claude desktop app, switch to Cowork mode, and add THIS
+     folder. Cowork then reads folder-instructions.md automatically.
+
+  3. Paste the sourcing prompt (below) and press Enter.
+
+
+THE RUN PROMPT
+──────────────
+
+  Paste this into Cowork to run a complete sourcing cycle:
+
+    Read folder-instructions.md in this folder first, then execute all
+    steps in order.
+
+    PART A — draft outreach for shortlisted candidates
+    PART B — source and score new candidates
+
+    Never auto-send emails. Never fabricate candidate info. Never contact
+    the same candidate twice. Respect the daily sourcing cap.
+
+  The full version lives in the web app under Company & Roles → Cowork
+  Prompt. It's worth pasting the full one on your first run.
+
+  After that, "Run the full candidate sourcing loop." is enough.
+
+
+HOW THE TWO HALVES TALK  (read this once)
+────────────────────────────────────────
+
+  Claude Cowork CANNOT reach Supabase. Its sandboxes block the connection.
+  So the sync happens through the web app in your own browser, which can:
+
+    Cloud -> folder   Candidate Board -> "Export brief to folder"
+                      Writes company_profile.md + active_req.json + reqs/.
+                      Do this whenever you change a JD, threshold or cap.
+
+    folder -> Cloud   Candidate Board -> "Refresh from folder"
+                      Reads candidates_tracker.xlsx and updates the dashboard.
+                      Do this after every Cowork run.
+
+  Both buttons need the folder connected first ("Connect folder", top right).
+  Chrome or Edge only - Firefox and Safari lack the folder API.
+
+  If you would rather use a terminal, fetch_company_profile.py and
+  sync_candidates.py do exactly the same two jobs. They work fine from
+  Command Prompt - just never from inside Cowork.
+
+
+THE SEVEN SCRIPTS
+─────────────────
+
+  fetch_company_profile.py   TERMINAL ONLY - needs internet.
+                             Same job as "Export brief to folder".
+                             Cowork cannot run this.
+
+  source_candidates.py       Turn the active role into a search plan.
+                             Writes source_queue.json. Respects the daily cap.
+
+  score_candidates.py        Report mode lists who needs a score.
+                             --set CAND-004=82 writes scores back.
+
+  shortlist_candidate.py     CAND-XXX → Shortlisted. Accepts several at once
+                             and an optional --reason.
+
+  reject_candidate.py        CAND-XXX → Rejected. Use --skipped for
+                             deal-breaker filtering.
+
+  pending_outreach.py        Who is waiting to be contacted, in three
+                             buckets: needs a draft / needs your send /
+                             awaiting a reply.
+
+  sync_candidates.py         TERMINAL ONLY - needs internet.
+                             Same job as "Refresh from folder".
+                             --dry-run previews without writing.
+
+  On Windows, every script has a .bat twin you can double-click.
+
+
+A TYPICAL DAY
+─────────────
+
+  1. Web app  -> "Export brief to folder"      (only if the role changed)
+  2. Cowork   -> paste the run prompt. It does all of this itself:
+
+       python scripts/pending_outreach.py       <- draft outreach first
+       python scripts/source_candidates.py
+       ... searches the web, adds new candidates ...
+       python scripts/score_candidates.py --set CAND-007=84 CAND-008=61
+       python scripts/shortlist_candidate.py CAND-007
+       python scripts/reject_candidate.py CAND-008 --reason "Below threshold"
+
+  3. Web app  -> "Refresh from folder"          (pulls results into the board)
+  4. Gmail    -> review the drafts and send them yourself
+
+  Steps 1 and 3 are clicks in the browser, not commands. They exist because
+  Cowork has no network route to Supabase and the browser does.
+
+
+THE GOLDEN RULE
+───────────────
+
+  YogyaChayan NEVER sends an email. It drafts, you decide.
+
+  Every outreach email lands in your Gmail Drafts folder. You read it,
+  edit it if you want, and send it yourself. Nothing reaches a candidate
+  without you clicking Send.
+
+  It also never invents a candidate detail. If an email address isn't
+  publicly visible, the field stays blank rather than being guessed.
+
+
+STATUS LIFECYCLE
+────────────────
+
+  Sourced -> Scored -> Shortlisted -> Outreach Sent -> Interview Scheduled
+          -> Offer Made -> Hired
+
+  Side exits: Skipped (deal-breaker), Rejected (you said no),
+              Withdrawn (they said no)
+
+  Rows are never deleted, so nobody gets sourced or contacted twice.
+
+
+CHANGING WHAT YOU'RE HIRING FOR
+───────────────────────────────
+
+  Everything — company details, open roles, JDs, must-haves, deal-breakers,
+  score thresholds, daily caps, sourcing channels — is edited in the web
+  app under Company & Roles. Then run:
+
+      python scripts/fetch_company_profile.py
+
+  and the local files catch up.
+
+  To switch which role is being sourced, click "Source this" on the role
+  in the web app, then re-run fetch_company_profile.py. Or force it:
+
+      python scripts/fetch_company_profile.py --req JOB-002
+
+
+TROUBLESHOOTING
+───────────────
+
+  "yogyachayan_config.json not found"
+      You're running the script from the wrong directory, or the ZIP was
+      extracted one level too deep. The config must sit NEXT TO scripts/,
+      not inside it.
+
+  "no_token_found" / "invalid_token"
+      The Supabase schema hasn't been run, or the kit came from a
+      different project. Run yogyachayan_schema.sql in your Supabase SQL
+      Editor, then re-download the starter kit from the web app.
+
+  "supabase package not installed"
+      pip install supabase openpyxl
+
+  "active_req.json not found"
+      The brief has not been exported yet. In the web app, connect this
+      folder and click "Export brief to folder" on the Candidate Board.
+
+  Cowork says Supabase is unreachable / 403 / "provider blocked"
+      Expected. Cowork sandboxes cannot reach Supabase and no token will
+      fix it. Use the web app's Export / Refresh buttons instead, or run
+      fetch_company_profile.py and sync_candidates.py from Command Prompt.
+
+  Dashboard is empty after a run
+      You haven't synced. Click "Refresh from folder" in the web app.
+      From a terminal instead: python scripts/sync_candidates.py --dry-run
+
+  Daily cap reached and you want more
+      Raise "Daily sourcing cap" for that role in the web app, re-run
+      fetch_company_profile.py, or override once:
+      python scripts/source_candidates.py --max 40
+
+
+════════════════════════════════════════════════════════════════════
+  YogyaChayan drafts. You decide.
+════════════════════════════════════════════════════════════════════
